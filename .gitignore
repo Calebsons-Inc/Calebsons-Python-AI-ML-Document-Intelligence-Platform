@@ -1,11 +1,29 @@
-# Ignore everything in the repo
-/*
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
 
-# Except the .gitignore itself
-!.gitignore
+# Virtual env
+.venv/
+env/
+venv/
 
-# Except README files
-!README.md
-!README
-!readme.md
-!readme
+# Models / data
+models/*.bin
+models/*.pt
+models/*.onnx
+data/
+datasets/
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
