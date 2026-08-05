@@ -21,7 +21,7 @@ Open http://localhost:5173 — Vite proxies `/api` to http://127.0.0.1:8000.
 
 ## What you can do
 
-- Drag-and-drop upload (`.txt`, `.md`, `.csv`, `.json`, `.log`, `.html`)
-- Live status: queued → processing → ready
+- Drag-and-drop upload (text, PDF, images)
+- Live status: queued → processing → ready (OCR worker)
 - Ask questions across all ready docs or one selected file
 - See citation excerpts with relevance scores

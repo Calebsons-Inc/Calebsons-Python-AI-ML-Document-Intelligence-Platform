@@ -43,6 +43,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [apiUp, setApiUp] = useState(false);
   const [readyCount, setReadyCount] = useState(0);
+  const [vectorCount, setVectorCount] = useState(0);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -55,6 +56,7 @@ export default function App() {
       setDocs(docRes.documents);
       setApiUp(healthRes.status === "ok");
       setReadyCount(healthRes.ready);
+      setVectorCount(healthRes.vectors ?? 0);
       setError(null);
     } catch {
       setApiUp(false);
@@ -144,7 +146,9 @@ export default function App() {
           </button>
           <div className="health" title="API health">
             <span className={`health-dot ${apiUp ? "" : "down"}`} />
-            {apiUp ? `API live · ${readyCount} ready` : "API offline"}
+            {apiUp
+              ? `API live · ${readyCount} ready · ${vectorCount} vectors`
+              : "API offline"}
           </div>
         </div>
       </header>
@@ -176,12 +180,14 @@ export default function App() {
                 <strong>
                   {busyUpload ? "Uploading…" : "Drop documents here"}
                 </strong>
-                <span>or click to browse · txt, md, csv, json, log, html</span>
+                <span>
+                  or click to browse · txt, md, pdf, png, jpg, and more
+                </span>
               </div>
               <input
                 type="file"
                 multiple
-                accept=".txt,.md,.csv,.json,.log,.html,.htm"
+                accept=".txt,.md,.csv,.json,.log,.html,.htm,.pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp,.gif"
                 disabled={busyUpload}
                 onChange={(e) => {
                   if (e.target.files) void handleFiles(e.target.files);
@@ -191,9 +197,9 @@ export default function App() {
             </div>
 
             <div className="hint-row">
-              <span className="chip">max 5 MB</span>
-              <span className="chip">auto-chunk</span>
-              <span className="chip">keyword retrieval</span>
+              <span className="chip">max 10 MB</span>
+              <span className="chip">OCR + embeddings</span>
+              <span className="chip">vector search</span>
             </div>
 
             {error ? <div className="error-banner">{error}</div> : null}
@@ -219,6 +225,8 @@ export default function App() {
                         <span>{formatBytes(doc.size_bytes)}</span>
                         <span>{doc.word_count || "—"} words</span>
                         <span>{doc.chunk_count || "—"} chunks</span>
+                        <span>{doc.embedding_count || "—"} vectors</span>
+                        {doc.ocr_engine ? <span>{doc.ocr_engine}</span> : null}
                       </div>
                       {doc.preview ? (
                         <p className="doc-preview">{doc.preview}</p>
@@ -293,6 +301,11 @@ export default function App() {
 
             {answer ? (
               <div className="answer-block">
+                {answer.retrieval ? (
+                  <div className="hint-row">
+                    <span className="chip">retrieval: {answer.retrieval}</span>
+                  </div>
+                ) : null}
                 <p className="answer-text">{answer.answer}</p>
                 {answer.citations.length > 0 ? (
                   <div className="citations">

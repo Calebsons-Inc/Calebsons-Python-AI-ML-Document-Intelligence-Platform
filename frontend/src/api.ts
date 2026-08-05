@@ -12,6 +12,9 @@ export type DocumentItem = {
   word_count: number;
   error: string | null;
   chunk_count: number;
+  ocr_engine?: string | null;
+  embedding_count?: number;
+  embedding_backend?: string | null;
   text?: string;
 };
 
@@ -27,6 +30,21 @@ export type AskResponse = {
   question: string;
   answer: string;
   citations: Citation[];
+  retrieval?: string;
+};
+
+export type DocumentStatus = {
+  id: string;
+  filename: string;
+  status: DocStatus;
+  stage: string;
+  created_at: string;
+  updated_at: string;
+  chunk_count: number;
+  embedding_count: number;
+  ocr_engine: string | null;
+  embedding_backend: string | null;
+  error: string | null;
 };
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "/api";
@@ -54,6 +72,10 @@ export function getDocument(id: string) {
   return request<DocumentItem>(`/documents/${id}`);
 }
 
+export function getDocumentStatus(id: string) {
+  return request<DocumentStatus>(`/documents/${id}/status`);
+}
+
 export async function uploadDocument(file: File) {
   const form = new FormData();
   form.append("file", file);
@@ -79,5 +101,10 @@ export function askQuestion(question: string, documentId?: string | null) {
 }
 
 export function health() {
-  return request<{ status: string; documents: number; ready: number }>("/health");
+  return request<{
+    status: string;
+    documents: number;
+    ready: number;
+    vectors?: number;
+  }>("/health");
 }

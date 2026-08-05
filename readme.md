@@ -14,23 +14,31 @@ A production-shaped AI system for extracting, embedding, and understanding docum
 
 ## Features
 - Modern UI: upload, library status, grounded Q&A with citations
-- REST API for document ingest and ask
-- Text chunking + keyword retrieval (baseline RAG)
+- REST API for document ingest, status, and ask
+- OCR worker job (Tesseract / pypdf) for text, images, and PDFs
+- Embedding module + in-memory vector store for semantic retrieval
 - Async background processing after upload
-- Modular ML model structure for OCR / embeddings next
+- Modular ML model structure (optional sentence-transformers)
 
 ## Architecture
 ```mermaid
 flowchart TD
     UI[React UI] --> API[FastAPI Service]
-    API --> W[Workers / background tasks]
-    API --> STORE[In-memory doc store]
-    W --> MODELS[OCR + Embedding Models]
-    INFRA[Docker / Compose] -.-> API
-    INFRA -.-> W
+    API --> OCR[OCR Worker]
+    API --> EMB[Embed Worker]
+    OCR --> MODELS_OCR[models/ocr]
+    EMB --> MODELS_EMB[models/embeddings]
+    EMB --> VDB[In-memory vector store]
+    API --> STORE[Doc metadata store]
+    API --> VDB
 ```
 
 ## Setup
+
+### System deps (OCR)
+```bash
+brew install tesseract poppler
+```
 
 ### API
 ```bash
@@ -39,6 +47,12 @@ uvicorn api.src.main:app --reload --app-dir .
 ```
 
 API docs: http://127.0.0.1:8000/docs
+
+Optional neural embeddings:
+```bash
+pip install sentence-transformers
+export CALEBSONS_EMBEDDING_BACKEND=sentence-transformers
+```
 
 ### UI
 ```bash
@@ -55,6 +69,7 @@ UI: http://localhost:5173
 
 ## Roadmap
 - Add LLM fine-tuning
-- Add PDF layout parsing / OCR
+- Add PDF layout parsing
 - Add multi-language OCR
-- Swap keyword retrieval for embeddings + vector DB
+- Swap in-memory vectors for pgvector / Pinecone
+- Queue OCR/embed via Celery/Redis

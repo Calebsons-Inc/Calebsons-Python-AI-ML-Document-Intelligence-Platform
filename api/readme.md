@@ -1,6 +1,6 @@
 # API
 
-FastAPI service for document upload, status, and grounded Q&A.
+FastAPI service for document upload, OCR, embeddings, status, and grounded Q&A.
 
 ```bash
 pip install -r requirements.txt
@@ -12,11 +12,13 @@ uvicorn api.src.main:app --reload --app-dir .
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| GET | `/health` | Liveness + doc counts |
+| GET | `/health` | Liveness + doc/vector counts |
 | GET | `/documents` | List library |
 | GET | `/documents/{id}` | Document detail |
+| GET | `/documents/{id}/status` | Day 7 processing status |
 | POST | `/documents/upload` | Upload file (multipart) |
-| DELETE | `/documents/{id}` | Remove document |
+| DELETE | `/documents/{id}` | Remove document + vectors |
 | POST | `/ask` | Question + optional `document_id` |
 
-Accepted uploads: `.txt`, `.md`, `.csv`, `.json`, `.log`, `.html` (5 MB max). Processing runs in a background task and marks docs `ready` with searchable chunks.
+Pipeline after upload: OCR → chunk → embed → in-memory vector store → `ready`.
+Ask prefers vector similarity, then keyword fallback.
